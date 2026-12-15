@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NPConscious Sprint Board — Operations &amp; Curriculum Execution</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F5F7;
+      color: #172B4D;
+      -webkit-font-smoothing: antialiased;
+    }
+    .jira-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .jira-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .jira-scroll::-webkit-scrollbar-thumb {
+      background: #C1C7D0;
+      border-radius: 9999px;
+    }
+    .jira-scroll::-webkit-scrollbar-thumb:hover {
+      background: #97A0AF;
+    }
+    .card-dragging {
+      opacity: 0.45;
+      transform: rotate(1.5deg);
+    }
+    .col-drag-over {
+      background-color: #DEEBFF !important;
+      outline: 2px dashed #0052CC;
+      outline-offset: -3px;
+    }
+    @keyframes flashCard {
+      0% {
+        box-shadow: 0 0 0 3px #0052CC;
+        background-color: #DEEBFF;
+      }
+      100% {
+        box-shadow: 0 1px 2px rgba(9, 30, 66, 0.08);
+        background-color: #FFFFFF;
+      }
+    }
+    .card-flash {
+      animation: flashCard 1.4s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Brand Title & Subtitle -->
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#0052CC] text-white flex items-center justify-center font-bold shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 text-xs text-[#5E6C84]">
+            <span>NPConscious</span>
+            <span>/</span>
+            <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-[11px] font-semibold text-[#42526E]">NPC-SPRINT-1</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[#172B4D] mt-0.5">
+            NPConscious Sprint Board
+          </h1>
+          <p class="text-xs text-[#5E6C84]">Operations &amp; Curriculum Execution</p>
+        </div>
+      </div>
+
+      <!-- Live Counters & Primary Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Live Counters Pill -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-[#F4F5F7] border border-slate-200 rounded-xl px-3.5 py-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[#5E6C84] font-medium">Total:</span>
+            <span id="statTotal" class="font-mono font-bold text-[#172B4D]">23</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div class="flex items-center gap-1.5" title="Started">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <span class="text-[#5E6C84] hidden sm:inline">Started:</span>
+            <span id="statStarted" class="font-mono font-semibold text-[#172B4D]">23</span>
+          </div>
+          <div class="flex items-center gap-1.5" title="In Progress">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="text-[#5E6C84] hidden sm:inline">In Progress:</span>
+            <span id="statInProgress" class="font-mono font-semibold text-[#172B4D]">0</span>
+          </div>
+          <div class="flex items-center gap-1.5" title="Completed">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="text-[#5E6C84] hidden sm:inline">Completed:</span>
+            <span id="statCompleted" class="font-mono font-semibold text-[#172B4D]">0</span>
+          </div>
+          <div class="flex items-center gap-1.5" title="Reopened">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span class="text-[#5E6C84] hidden sm:inline">Reopened:</span>
+            <span id="statReopened" class="font-mono font-semibold text-[#172B4D]">0</span>
+          </div>
+          <div class="flex items-center gap-2 pl-1 border-l border-slate-200">
+            <div class="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="statProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="statPct" class="font-mono text-[11px] font-bold text-emerald-700">0%</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <button id="btnNewTask" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0052CC] hover:bg-[#0065FF] text-white text-xs font-semibold transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          + New Task
+        </button>
+
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#172B4D] border border-slate-300 text-xs font-medium transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Export CSV
+        </button>
+
+        <button id="btnImportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#172B4D] border border-slate-300 text-xs font-medium transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-[#0052CC]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+          Import CSV
+        </button>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+
+        <button id="btnResetDefault" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-rose-50 text-[#5E6C84] hover:text-rose-600 border border-slate-300 text-xs font-medium transition cursor-pointer" title="Reset Default Tasks">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+          Reset Default
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Sub-Header -->
+    <div class="bg-[#FAFBFC] border-t border-slate-200">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Search Input -->
+          <div class="relative w-full sm:w-64">
+            <svg class="w-3.5 h-3.5 text-[#5E6C84] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search ID, title, or notes..."
+              class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-[#172B4D] placeholder:text-[#7A869A] focus:outline-none focus:border-[#0052CC] focus:ring-2 focus:ring-blue-500/15"
+            />
+          </div>
+
+          <span class="hidden sm:inline text-slate-300">|</span>
+
+          <!-- Assignee Filter Buttons -->
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5E6C84] mr-1">Assignee:</span>
+            <div id="assigneeFilterBar" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+        </div>
+
+        <!-- Priority Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5E6C84] mr-1">Priority:</span>
+          <div id="priorityFilterBar" class="flex flex-wrap items-center gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 4-Column Kanban Board -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 overflow-x-auto">
+    <div id="kanbanGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 min-w-[280px] items-start">
+      <!-- 4 Workflow Columns Rendered Here -->
+    </div>
+  </main>
+
+  <!-- Create / Edit Task Modal -->
+  <div id="taskModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-[#FAFBFC]">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-[#0052CC] text-white text-[11px] font-bold">&#10003;</span>
+          <span id="modalTaskKey" class="font-mono text-xs font-bold text-[#5E6C84] bg-slate-200/70 px-2 py-0.5 rounded">NPC-24</span>
+          <span id="modalHeading" class="text-xs font-semibold text-[#42526E]">Create New Task</span>
+        </div>
+        <button id="btnCloseTaskModal" type="button" class="text-[#5E6C84] hover:text-[#172B4D] p-1 rounded-lg hover:bg-slate-200/60 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="taskForm" class="p-6 overflow-y-auto jira-scroll space-y-5">
+        <input type="hidden" id="formTaskId" />
+
+        <div>
+          <label for="formTitle" class="block text-xs font-semibold uppercase tracking-wider text-[#5E6C84] mb-1.5">Task Title</label>
+          <input
+            id="formTitle"
+            type="text"
+            required
+            placeholder="e.g., [P0] Finalize Maths Demo Script 1"
+            class="w-full px-3.5 py-2 rounded-lg bg-[#FAFBFC] border border-slate-300 text-sm font-semibold text-[#172B4D] focus:bg-white focus:outline-none focus:border-[#0052CC] focus:ring-2 focus:ring-blue-500/15"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="formStatus" class="block text-xs font-semibold uppercase tracking-wider text-[#5E6C84] mb-1.5">Status</label>
+            <select id="formStatus" class="w-full px-3 py-2 rounded-lg bg-[#FAFBFC] border border-slate-300 text-xs font-semibold text-[#172B4D] focus:outline-none focus:border-[#0052CC]">
+              <option value="Started">Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Reopened">Reopened</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="formPriority" class="block text-xs font-semibold uppercase tracking-wider text-[#5E6C84] mb-1.5">Priority</label>
+            <select id="formPriority" class="w-full px-3 py-2 rounded-lg bg-[#FAFBFC] border border-slate-300 text-xs font-semibold text-[#172B4D] focus:outline-none focus:border-[#0052CC]">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="formAssignee" class="block text-xs font-semibold uppercase tracking-wider text-[#5E6C84] mb-1.5">Assignee</label>
+            <select id="formAssignee" class="w-full px-3 py-2 rounded-lg bg-[#FAFBFC] border border-slate-300 text-xs font-semibold text-[#172B4D] focus:outline-none focus:border-[#0052CC]">
+              <option value="Unassigned">Unassigned</option>
+              <option value="Nabin">Nabin</option>
+              <option value="Nikhil">Nikhil</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="formDueDate" class="block text-xs font-semibold uppercase tracking-wider text-[#5E6C84] mb-1.5">Due Date</label>
+            <input
+              id="formDueDate"
+              type="date"
+              class="w-full px-3 py-1.5 rounded-lg bg-[#FAFBFC] border border-slate-300 text-xs font-medium text-[#172B4D] focus:outline-none focus:border-[#0052CC]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="formNotes" class="block text-xs font-semibold uppercase tracking-wider text-[#5E6C84] mb-1.5">Description / Notes</label>
+          <textarea
+            id="formNotes"
+            rows="3"
+            placeholder="Add execution details, syllabus links, or acceptance notes..."
+            class="w-full px-3.5 py-2.5 rounded-lg bg-[#FAFBFC] border border-slate-300 text-xs text-[#172B4D] leading-relaxed focus:bg-white focus:outline-none focus:border-[#0052CC]"
+          ></textarea>
+        </div>
+
+        <!-- Read-only Activity Log -->
+        <div id="activitySection" class="pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#5E6C84]">Activity Log</span>
+            <span class="text-[11px] text-[#7A869A]">Read-only</span>
+          </div>
+          <ul id="formActivityList" class="space-y-1.5 max-h-28 overflow-y-auto jira-scroll text-xs text-[#42526E] bg-[#F4F5F7] p-3 rounded-lg border border-slate-200/80"></ul>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+          <button
+            id="btnDeleteTask"
+            type="button"
+            class="px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+          >
+            Delete Task
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnCancelTaskModal" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-[#5E6C84] hover:text-[#172B4D] hover:bg-slate-50 transition cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#0052CC] hover:bg-[#0065FF] text-white text-xs font-semibold transition shadow-sm cursor-pointer">
+              Save Task
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Reset Default Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center gap-2.5 text-rose-600">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+        <h3 class="text-base font-bold text-[#172B4D]">Reset Default Tasks?</h3>
+      </div>
+      <p class="text-xs text-[#5E6C84] leading-relaxed">
+        This will restore all 23 default NPConscious tasks (<span class="font-mono font-semibold">NPC-01</span> to <span class="font-mono font-semibold">NPC-23</span>) back to <strong>Started</strong> status as <strong>Unassigned</strong>.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelReset" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-[#5E6C84] hover:text-[#172B4D] cursor-pointer">Cancel</button>
+        <button id="btnConfirmReset" type="button" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Yes, Reset Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#172B4D] text-white px-4 py-2.5 rounded-lg shadow-xl text-xs font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS & PRE-LOADED 23 NPCONSCIOUS TASKS (NPC-01 TO NPC-23)
+      // =========================================================================
+      const STORAGE_KEY = 'npconscious_sprint_board_v2';
+
+      const DEFAULT_TASKS = [
+        {
+          id: 'NPC-01',
+          title: '[P0] Refine /intake quick-reply with Band & Subject tags',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Update saved WhatsApp reply to capture Grade Band (1-3, 4-5, 6-8, 9-10) and Track (Maths Only, CS Only, Both) so incoming leads self-sort immediately.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-02',
+          title: '[P0] Write Maths Demo Script 1 (Class 1-5)',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Create a 45-min interactive demo focusing on visual number patterns and spatial puzzles (Hook 10m -> Build 25m -> Parent Wrap-up 10m).',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-03',
+          title: '[P0] Write Maths Demo Script 2 (Class 5-10)',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Create a 45-min interactive demo built around a counterintuitive probability or Fermi estimation problem so repeat/older demos feel fresh.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-04',
+          title: '[P0] Write CS Demo Script 1 (Class 1-5)',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Create a 45-min unplugged algorithmic logic and visual block-sequencing demo for younger learners.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-05',
+          title: '[P0] Write CS Demo Script 2 (Class 5-10)',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Create a 45-min live interactive Python/logic mini-build demo where students test, break, and fix rules.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-06',
+          title: '[P0] Finalize starter pricing & generate UPI/Payment Link',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Set monthly/12-session pricing for Single Subject vs. Maths + CS Combo and generate a zero-fixed-fee UPI QR or Razorpay Payment Link.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-07',
+          title: '[P0] Reply to pending leads & schedule band-grouped demos',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Message waiting WhatsApp inquiries, group into Class 1-5 and Class 5-10 demo slots on Google Meet, and send Calendar invites.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-08',
+          title: '[P1] Define the 4-Band Syllabus Matrix (1-3, 4-5, 6-8, 9-10)',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Build a master matrix with 4 grade-band columns (1-3, 4-5, 6-8, 9-10) and 8-12 rows of core weekly themes (Logic, Number Sense, Algorithms, Patterns).',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-09',
+          title: '[P1] Map band-specific depth & teaching perspectives',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Under each syllabus theme, write 2 bullets per band showing how the concept scales (e.g., visual sharing in 1-3 vs. game-economy ratios in 6-8).',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-10',
+          title: '[P1] Set cohort merging & minimum viable batch rules',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Document rules: launch batches at 2 students (1 open seat for rolling entry), merge adjacent grades within the same band, and keep Maths & CS slots modular.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-11',
+          title: '[P1] Lock founder evening/weekend teaching blocks',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Ring-fence non-negotiable windows (e.g., Tue/Thu 8:00-9:30 PM & Sat 10:00-11:30 AM) on Google Calendar and cap founder delivery at 2-3 batches max.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-12',
+          title: '[P1] Build 1-page Facilitator Guides for the first 4 weeks',
+          priority: 'High',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Standardize each session into Hook (10m) -> Build (25m) -> Stretch/Break (15m) -> 15-min Async Challenge so founders or interns can teach smoothly.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-13',
+          title: '[P2] Set up Master Student, Batch & Fee Tracker',
+          priority: 'Medium',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Create tabs in Google Sheets for Leads, Active Batches (by Band), Attendance, Quiz Scores, and Fee Ledger with dropdown statuses.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-14',
+          title: '[P2] Set up OBS local recording + central Google Drive tree',
+          priority: 'Medium',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Configure 720p MP4 local recording in OBS Studio and organize shared Drive folders as /NPConscious/Band-Batch/Session-01.mp4.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-15',
+          title: '[P2] Create Day-1 Diagnostic & Week-4 Check-in Forms',
+          priority: 'Medium',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Build short auto-graded Google Forms per band to benchmark baseline intuition on Day 1 and show measurable progress at Week 4.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-16',
+          title: '[P2] Launch weekly WhatsApp parent recap broadcast',
+          priority: 'Medium',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: "Send a Sunday 3-line batch broadcast with that week's Drive recording link, concept summary, and optional home puzzle.",
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-17',
+          title: '[P3] Open intern applications for fixed evening slots',
+          priority: 'Low',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Recruit CS/Maths undergrads via Google Form filtering by subject strength, commitment to fixed 3-day schedule, and a 2-min concept explanation video.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-18',
+          title: '[P3] Run 15-minute mock teaching auditions',
+          priority: 'Low',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Have candidates teach one topic from Band B (4-5) or Band C (6-8) while founders roleplay as curious students to test clarity.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-19',
+          title: '[P3] Onboard interns via Shadow -> Co-Teach -> Solo',
+          priority: 'Low',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Interns observe 2 founder classes, co-teach 1 supervised session, and take solo 3-student batches using founder-owned Meet links and Drive folders.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-20',
+          title: '[P3] Run weekly 10-minute recording quality audits',
+          priority: 'Low',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Spot-check one random 10-minute recording clip per intern each week during their first month to verify pacing and engagement.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-21',
+          title: '[P4] Send 1-page Parent Welcome & Class Policy PDF',
+          priority: 'Low',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Cover camera-on norms, missed-class recording policy (no 1-on-1 reschedules for group batches), and founder escalation contacts upon enrollment.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-22',
+          title: '[P4] Execute basic Intern NDA & Non-Solicitation form',
+          priority: 'Low',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Protect student data privacy, curriculum IP, and prevent interns from taking NPConscious students offline.',
+          history: ['Initialized in Started column']
+        },
+        {
+          id: 'NPC-23',
+          title: '[P4] Host monthly Bring-a-Friend Saturday Build Jam',
+          priority: 'Low',
+          status: 'Started',
+          assignee: 'Unassigned',
+          dueDate: '',
+          notes: 'Let active students invite one friend free to a weekend puzzle/coding jam to feed warm referrals back into the WhatsApp funnel.',
+          history: ['Initialized in Started column']
+        }
+      ];
+
+      const COLUMNS = [
+        {
+          id: 'Started',
+          label: 'STARTED',
+          topBorder: 'border-t-blue-500',
+          dot: 'bg-blue-500',
+          badgeBg: 'bg-blue-100 text-blue-800',
+          emptyHint: 'Drop tasks here to queue for kickoff'
+        },
+        {
+          id: 'In Progress',
+          label: 'IN PROGRESS',
+          topBorder: 'border-t-amber-500',
+          dot: 'bg-amber-500',
+          badgeBg: 'bg-amber-100 text-amber-800',
+          emptyHint: 'Drag active tasks here'
+        },
+        {
+          id: 'Completed',
+          label: 'COMPLETED',
+          topBorder: 'border-t-emerald-500',
+          dot: 'bg-emerald-500',
+          badgeBg: 'bg-emerald-100 text-emerald-800',
+          emptyHint: 'Drop finished deliverables here'
+        },
+        {
+          id: 'Reopened',
+          label: 'REOPENED',
+          topBorder: 'border-t-rose-500',
+          dot: 'bg-rose-500',
+          badgeBg: 'bg-rose-100 text-rose-800',
+          emptyHint: 'Drop tasks here if rework is needed'
+        }
+      ];
+
+      const PRIORITY_STYLES = {
+        High: {
+          label: 'High',
+          badge: 'bg-rose-50 text-rose-700 border-rose-200',
+          iconColor: 'text-rose-600'
+        },
+        Medium: {
+          label: 'Medium',
+          badge: 'bg-sky-50 text-sky-700 border-sky-200',
+          iconColor: 'text-sky-600'
+        },
+        Low: {
+          label: 'Low',
+          badge: 'bg-slate-100 text-slate-600 border-slate-200',
+          iconColor: 'text-slate-500'
+        }
+      };
+
+      const ASSIGNEE_OPTIONS = ['All', 'Nabin', 'Nikhil', 'Unassigned'];
+      const PRIORITY_OPTIONS = ['All', 'High', 'Medium', 'Low'];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      let tasks = [];
+      let activeAssignee = 'All';
+      let activePriority = 'All';
+      let searchQuery = '';
+      let draggedTaskId = null;
+      let flashedTaskId = null;
+      let toastTimer = null;
+
+      // =========================================================================
+      // 3. UTILITIES & STORAGE
+      // =========================================================================
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function nowLabel() {
+        const d = new Date();
+        return (
+          d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) +
+          ' · ' +
+          d.toLocaleDateString([], { month: 'short', day: 'numeric' })
+        );
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+        }, 2500);
+      }
+
+      function normalizeTask(raw, fallbackIndex) {
+        const validStatuses = ['Started', 'In Progress', 'Completed', 'Reopened'];
+        const validPriorities = ['High', 'Medium', 'Low'];
+        const validAssignees = ['Unassigned', 'Nabin', 'Nikhil'];
+
+        let priority = 'Medium';
+        if (raw && validPriorities.includes(raw.priority)) {
+          priority = raw.priority;
+        } else if (raw && (raw.priority === 'P0' || raw.priority === 'P1')) {
+          priority = 'High';
+        } else if (raw && (raw.priority === 'P3' || raw.priority === 'P4')) {
+          priority = 'Low';
+        }
+
+        return {
+          id: raw && raw.id ? String(raw.id) : 'NPC-' + String((fallbackIndex || 0) + 1).padStart(2, '0'),
+          title: raw && raw.title ? String(raw.title) : 'Untitled Task',
+          priority: priority,
+          status: raw && validStatuses.includes(raw.status) ? raw.status : 'Started',
+          assignee: raw && validAssignees.includes(raw.assignee) ? raw.assignee : 'Unassigned',
+          dueDate: raw && raw.dueDate ? String(raw.dueDate) : '',
+          notes: raw && raw.notes ? String(raw.notes) : '',
+          history: raw && Array.isArray(raw.history) && raw.history.length ? raw.history.map(String) : ['Loaded into board']
+        };
+      }
+
+      function loadTasks() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              tasks = parsed.map(function (item, idx) {
+                return normalizeTask(item, idx);
+              });
+              return;
+            }
+          }
+        } catch (err) {
+          // Ignore corrupted localStorage and fall back to defaults
+        }
+        tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+        saveTasks();
+      }
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        } catch (err) {
+          // Ignore storage quota errors in restricted browsers
+        }
+      }
+
+      function getNextTaskId() {
+        let maxNum = 23;
+        tasks.forEach(function (t) {
+          const m = String(t.id || '').match(/^NPC-(\d+)$/i);
+          if (m) {
+            const num = parseInt(m[1], 10);
+            if (!isNaN(num) && num > maxNum) maxNum = num;
+          }
+        });
+        return 'NPC-' + String(maxNum + 1).padStart(2, '0');
+      }
+
+      // =========================================================================
+      // 4. FILTERING & COUNTERS
+      // =========================================================================
+      function renderFilterBars() {
+        const assigneeBar = document.getElementById('assigneeFilterBar');
+        if (assigneeBar) {
+          assigneeBar.innerHTML = ASSIGNEE_OPTIONS.map(function (opt) {
+            const active = activeAssignee === opt;
+            const cls = active
+              ? 'bg-[#0052CC] text-white shadow-xs'
+              : 'bg-white text-[#42526E] hover:bg-slate-200/70 border border-slate-200';
+            return (
+              '<button type="button" data-filter-type="assignee" data-filter-val="' +
+              escapeHtml(opt) +
+              '" class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ' +
+              cls +
+              '">' +
+              escapeHtml(opt) +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        const priorityBar = document.getElementById('priorityFilterBar');
+        if (priorityBar) {
+          priorityBar.innerHTML = PRIORITY_OPTIONS.map(function (opt) {
+            const active = activePriority === opt;
+            const cls = active
+              ? 'bg-[#0052CC] text-white shadow-xs'
+              : 'bg-white text-[#42526E] hover:bg-slate-200/70 border border-slate-200';
+            return (
+              '<button type="button" data-filter-type="priority" data-filter-val="' +
+              escapeHtml(opt) +
+              '" class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ' +
+              cls +
+              '">' +
+              escapeHtml(opt) +
+              '</button>'
+            );
+          }).join('');
+        }
+      }
+
+      function getFilteredTasks() {
+        const q = searchQuery.trim().toLowerCase();
+        return tasks.filter(function (task) {
+          if (activeAssignee !== 'All' && task.assignee !== activeAssignee) return false;
+          if (activePriority !== 'All' && task.priority !== activePriority) return false;
+          if (q) {
+            const haystack = (task.id + ' ' + task.title + ' ' + task.notes).toLowerCase();
+            if (haystack.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateCounters() {
+        const total = tasks.length;
+        const started = tasks.filter(function (t) { return t.status === 'Started'; }).length;
+        const inProgress = tasks.filter(function (t) { return t.status === 'In Progress'; }).length;
+        const completed = tasks.filter(function (t) { return t.status === 'Completed'; }).length;
+        const reopened = tasks.filter(function (t) { return t.status === 'Reopened'; }).length;
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        const elTotal = document.getElementById('statTotal');
+        const elStarted = document.getElementById('statStarted');
+        const elInProg = document.getElementById('statInProgress');
+        const elComp = document.getElementById('statCompleted');
+        const elReopen = document.getElementById('statReopened');
+        const elBar = document.getElementById('statProgressBar');
+        const elPct = document.getElementById('statPct');
+
+        if (elTotal) elTotal.textContent = String(total);
+        if (elStarted) elStarted.textContent = String(started);
+        if (elInProg) elInProg.textContent = String(inProgress);
+        if (elComp) elComp.textContent = String(completed);
+        if (elReopen) elReopen.textContent = String(reopened);
+        if (elBar) elBar.style.width = pct + '%';
+        if (elPct) elPct.textContent = pct + '%';
+      }
+
+      // =========================================================================
+      // 5. BOARD & CARD RENDERING
+      // =========================================================================
+      function renderPrioritySvg(priority) {
+        const p = PRIORITY_STYLES[priority] || PRIORITY_STYLES.Medium;
+        if (priority === 'High') {
+          return '<svg class="w-3.5 h-3.5 ' + p.iconColor + ' shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>';
+        }
+        if (priority === 'Medium') {
+          return '<svg class="w-3.5 h-3.5 ' + p.iconColor + ' shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 9.75h15m-15 4.5h15"/></svg>';
+        }
+        return '<svg class="w-3.5 h-3.5 ' + p.iconColor + ' shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>';
+      }
+
+      function renderAssigneeButton(task) {
+        let badgeClasses = 'bg-slate-100 text-[#5E6C84] border-slate-200 hover:bg-slate-200';
+        let initials = '?';
+        if (task.assignee === 'Nabin') {
+          badgeClasses = 'bg-sky-100 text-sky-800 border-sky-200 hover:bg-sky-200';
+          initials = 'NB';
+        } else if (task.assignee === 'Nikhil') {
+          badgeClasses = 'bg-violet-100 text-violet-800 border-violet-200 hover:bg-violet-200';
+          initials = 'NK';
+        }
+
+        return (
+          '<button type="button" data-action="cycle-assignee" data-task-id="' +
+          escapeHtml(task.id) +
+          '" title="Click to cycle assignee (Unassigned -> Nabin -> Nikhil)" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-medium transition cursor-pointer ' +
+          badgeClasses +
+          '">' +
+          '<span class="w-4 h-4 rounded-full bg-white/80 text-[9px] font-mono font-bold flex items-center justify-center">' +
+          initials +
+          '</span>' +
+          '<span>' +
+          escapeHtml(task.assignee) +
+          '</span>' +
+          '</button>'
+        );
+      }
+
+      function renderCardHtml(task) {
+        const pStyle = PRIORITY_STYLES[task.priority] || PRIORITY_STYLES.Medium;
+        const colIndex = COLUMNS.findIndex(function (c) { return c.id === task.status; });
+        const canMoveLeft = colIndex > 0;
+        const canMoveRight = colIndex < COLUMNS.length - 1;
+        const isCompleted = task.status === 'Completed';
+        const isReopened = task.status === 'Reopened';
+        const flashClass = flashedTaskId === task.id ? ' card-flash' : '';
+
+        const leftBtn = canMoveLeft
+          ? '<button type="button" data-action="step-left" data-task-id="' +
+            escapeHtml(task.id) +
+            '" title="Move back to ' +
+            escapeHtml(COLUMNS[colIndex - 1].id) +
+            '" class="w-6 h-6 rounded bg-slate-100 hover:bg-[#0052CC] text-[#42526E] hover:text-white flex items-center justify-center text-xs font-bold transition cursor-pointer">&larr;</button>'
+          : '';
+
+        const rightBtn = canMoveRight
+          ? '<button type="button" data-action="step-right" data-task-id="' +
+            escapeHtml(task.id) +
+            '" title="' +
+            (isCompleted ? 'Reopen task' : 'Move forward to ' + escapeHtml(COLUMNS[colIndex + 1].id)) +
+            '" class="px-1.5 h-6 rounded ' +
+            (isCompleted
+              ? 'bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-[10px] font-mono font-semibold'
+              : 'bg-slate-100 hover:bg-[#0052CC] text-[#42526E] hover:text-white text-xs font-bold') +
+            ' flex items-center justify-center transition cursor-pointer">' +
+            (isCompleted ? 'Reopen &rarr;' : '&rarr;') +
+            '</button>'
+          : '';
+
+        const reopenedPill = isReopened
+          ? '<span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">REOPENED</span>'
+          : '';
+
+        const notesHtml = task.notes
+          ? '<p class="text-xs text-[#5E6C84] line-clamp-2 leading-relaxed">' + escapeHtml(task.notes) + '</p>'
+          : '';
+
+        const dueHtml = task.dueDate
+          ? '<span class="inline-flex items-center text-[10px] font-mono font-medium text-[#42526E] bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/80">Due: ' +
+            escapeHtml(task.dueDate) +
+            '</span>'
+          : '<span class="text-[10px] text-[#8993A4]">No due date</span>';
+
+        return (
+          '<article data-card-id="' +
+          escapeHtml(task.id) +
+          '" draggable="true" class="group bg-white rounded-lg border border-slate-200/90 p-3 shadow-[0_1px_2px_rgba(9,30,66,0.08)] hover:bg-[#FAFBFC] hover:border-slate-300 hover:shadow-md transition cursor-grab active:cursor-grabbing select-none space-y-2.5' +
+          flashClass +
+          '">' +
+          '<div class="flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-1.5 flex-wrap">' +
+          '<span class="inline-flex items-center gap-1 font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-[#42526E] border border-slate-200">' +
+          '<span class="w-3 h-3 rounded-xs bg-[#0052CC] text-white text-[8px] inline-flex items-center justify-center">&#10003;</span>' +
+          escapeHtml(task.id) +
+          '</span>' +
+          '<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded border ' +
+          pStyle.badge +
+          '">' +
+          renderPrioritySvg(task.priority) +
+          escapeHtml(pStyle.label) +
+          '</span>' +
+          reopenedPill +
+          '</div>' +
+          '<div class="flex items-center gap-1 shrink-0">' +
+          leftBtn +
+          rightBtn +
+          '</div>' +
+          '</div>' +
+          '<h3 class="text-[13px] font-semibold text-[#172B4D] leading-snug' +
+          (isCompleted ? ' line-through text-[#6B778C]' : '') +
+          '">' +
+          escapeHtml(task.title) +
+          '</h3>' +
+          notesHtml +
+          '<div class="pt-1.5 flex items-center justify-between border-t border-slate-100">' +
+          '<div>' +
+          dueHtml +
+          '</div>' +
+          renderAssigneeButton(task) +
+          '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderBoard() {
+        updateCounters();
+        const grid = document.getElementById('kanbanGrid');
+        if (!grid) return;
+
+        const filtered = getFilteredTasks();
+
+        grid.innerHTML = COLUMNS.map(function (col) {
+          const colTasks = filtered.filter(function (t) {
+            return t.status === col.id;
+          });
+
+          const cardsBody =
+            colTasks.length > 0
+              ? colTasks.map(renderCardHtml).join('')
+              : '<div class="h-32 rounded-lg border-2 border-dashed border-slate-300/90 flex items-center justify-center p-4 text-center text-xs text-[#6B778C]">' +
+                escapeHtml(col.emptyHint) +
+                '</div>';
+
+          return (
+            '<section data-col-status="' +
+            escapeHtml(col.id) +
+            '" class="bg-[#EBECF0] rounded-xl border-t-4 ' +
+            col.topBorder +
+            ' p-3 flex flex-col max-h-[calc(100vh-215px)] min-h-[420px] transition-colors">' +
+            '<div class="flex items-center justify-between px-1 pb-3">' +
+            '<div class="flex items-center gap-2">' +
+            '<span class="w-2 h-2 rounded-full ' +
+            col.dot +
+            '"></span>' +
+            '<h2 class="text-xs font-bold tracking-wider text-[#42526E]">' +
+            escapeHtml(col.label) +
+            '</h2>' +
+            '<span class="font-mono text-xs font-bold px-2 py-0.5 rounded-full ' +
+            col.badgeBg +
+            '">' +
+            colTasks.length +
+            '</span>' +
+            '</div>' +
+            '<button type="button" data-action="quick-create" data-col-status="' +
+            escapeHtml(col.id) +
+            '" title="Add task to ' +
+            escapeHtml(col.id) +
+            '" class="text-[#5E6C84] hover:text-[#172B4D] hover:bg-slate-300/60 p-1 rounded transition cursor-pointer">' +
+            '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>' +
+            '</button>' +
+            '</div>' +
+            '<div class="space-y-2.5 overflow-y-auto jira-scroll pr-1 flex-1">' +
+            cardsBody +
+            '</div>' +
+            '</section>'
+          );
+        }).join('');
+
+        if (flashedTaskId) {
+          setTimeout(function () {
+            flashedTaskId = null;
+          }, 1450);
+        }
+      }
+
+      // =========================================================================
+      // 6. TASK TRANSITIONS & MUTATIONS
+      // =========================================================================
+      function moveTaskStatus(taskId, newStatus) {
+        const task = tasks.find(function (t) { return t.id === taskId; });
+        if (!task || task.status === newStatus) return;
+        const prev = task.status;
+        task.status = newStatus;
+        task.history = Array.isArray(task.history) ? task.history : [];
+        task.history.unshift('Moved from ' + prev + ' -> ' + newStatus + ' (' + nowLabel() + ')');
+        flashedTaskId = task.id;
+        saveTasks();
+        renderBoard();
+        showToast(task.id + ' moved to ' + newStatus);
+      }
+
+      function stepTaskStatus(taskId, delta) {
+        const task = tasks.find(function (t) { return t.id === taskId; });
+        if (!task) return;
+        const idx = COLUMNS.findIndex(function (c) { return c.id === task.status; });
+        const nextIdx = idx + delta;
+        if (nextIdx >= 0 && nextIdx < COLUMNS.length) {
+          moveTaskStatus(taskId, COLUMNS[nextIdx].id);
+        }
+      }
+
+      function cycleTaskAssignee(taskId) {
+        const task = tasks.find(function (t) { return t.id === taskId; });
+        if (!task) return;
+        const cycle = ['Unassigned', 'Nabin', 'Nikhil'];
+        const nextAssignee = cycle[(cycle.indexOf(task.assignee) + 1) % cycle.length];
+        task.assignee = nextAssignee;
+        task.history = Array.isArray(task.history) ? task.history : [];
+        task.history.unshift('Assigned to ' + nextAssignee + ' (' + nowLabel() + ')');
+        saveTasks();
+        renderBoard();
+        showToast(task.id + ' assigned to ' + nextAssignee);
+      }
+
+      // =========================================================================
+      // 7. MODALS (CREATE / EDIT / DELETE / RESET)
+      // =========================================================================
+      function openCreateModal(defaultStatus) {
+        const modal = document.getElementById('taskModal');
+        if (!modal) return;
+
+        document.getElementById('formTaskId').value = '';
+        document.getElementById('modalTaskKey').textContent = getNextTaskId();
+        document.getElementById('modalHeading').textContent = 'Create New Task';
+        document.getElementById('formTitle').value = '';
+        document.getElementById('formStatus').value = defaultStatus || 'Started';
+        document.getElementById('formPriority').value = 'High';
+        document.getElementById('formAssignee').value = 'Unassigned';
+        document.getElementById('formDueDate').value = '';
+        document.getElementById('formNotes').value = '';
+
+        document.getElementById('activitySection').classList.add('hidden');
+        document.getElementById('btnDeleteTask').classList.add('hidden');
+        modal.classList.remove('hidden');
+        document.getElementById('formTitle').focus();
+      }
+
+      function openEditModal(taskId) {
+        const task = tasks.find(function (t) { return t.id === taskId; });
+        const modal = document.getElementById('taskModal');
+        if (!task || !modal) return;
+
+        document.getElementById('formTaskId').value = task.id;
+        document.getElementById('modalTaskKey').textContent = task.id;
+        document.getElementById('modalHeading').textContent = 'Edit / View Task';
+        document.getElementById('formTitle').value = task.title;
+        document.getElementById('formStatus').value = task.status;
+        document.getElementById('formPriority').value = task.priority;
+        document.getElementById('formAssignee').value = task.assignee;
+        document.getElementById('formDueDate').value = task.dueDate || '';
+        document.getElementById('formNotes').value = task.notes || '';
+
+        const listEl = document.getElementById('formActivityList');
+        const entries = task.history && task.history.length ? task.history : ['Initialized in Started column'];
+        listEl.innerHTML = entries
+          .map(function (entry) {
+            return (
+              '<li class="flex items-center gap-2">' +
+              '<span class="w-1.5 h-1.5 rounded-full bg-[#0052CC] shrink-0"></span>' +
+              '<span>' +
+              escapeHtml(entry) +
+              '</span>' +
+              '</li>'
+            );
+          })
+          .join('');
+
+        document.getElementById('activitySection').classList.remove('hidden');
+        document.getElementById('btnDeleteTask').classList.remove('hidden');
+        modal.classList.remove('hidden');
+      }
+
+      function closeTaskModal() {
+        const modal = document.getElementById('taskModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function handleSaveTaskForm(e) {
+        e.preventDefault();
+        const existingId = document.getElementById('formTaskId').value.trim();
+        const title = document.getElementById('formTitle').value.trim();
+        const status = document.getElementById('formStatus').value;
+        const priority = document.getElementById('formPriority').value;
+        const assignee = document.getElementById('formAssignee').value;
+        const dueDate = document.getElementById('formDueDate').value;
+        const notes = document.getElementById('formNotes').value.trim();
+
+        if (!title) return;
+
+        if (existingId) {
+          const task = tasks.find(function (t) { return t.id === existingId; });
+          if (task) {
+            task.history = Array.isArray(task.history) ? task.history : [];
+            if (task.status !== status) {
+              task.history.unshift('Status: ' + task.status + ' -> ' + status + ' (' + nowLabel() + ')');
+            }
+            if (task.assignee !== assignee) {
+              task.history.unshift('Assignee: ' + task.assignee + ' -> ' + assignee + ' (' + nowLabel() + ')');
+            }
+            if (task.priority !== priority) {
+              task.history.unshift('Priority: ' + task.priority + ' -> ' + priority + ' (' + nowLabel() + ')');
+            }
+            task.title = title;
+            task.status = status;
+            task.priority = priority;
+            task.assignee = assignee;
+            task.dueDate = dueDate;
+            task.notes = notes;
+            flashedTaskId = task.id;
+            showToast('Updated ' + task.id);
+          }
+        } else {
+          const newId = getNextTaskId();
+          tasks.unshift({
+            id: newId,
+            title: title,
+            priority: priority,
+            status: status,
+            assignee: assignee,
+            dueDate: dueDate,
+            notes: notes,
+            history: ['Created in ' + status + ' (' + nowLabel() + ')']
+          });
+          flashedTaskId = newId;
+          showToast('Created ' + newId);
+        }
+
+        saveTasks();
+        renderBoard();
+        closeTaskModal();
+      }
+
+      function handleDeleteTask() {
+        const existingId = document.getElementById('formTaskId').value.trim();
+        if (!existingId) return;
+        tasks = tasks.filter(function (t) { return t.id !== existingId; });
+        saveTasks();
+        renderBoard();
+        closeTaskModal();
+        showToast('Deleted ' + existingId);
+      }
+
+      function openResetModal() {
+        const modal = document.getElementById('resetModal');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeResetModal() {
+        const modal = document.getElementById('resetModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function confirmResetBoard() {
+        tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+        saveTasks();
+        renderBoard();
+        closeResetModal();
+        showToast('Board reset to all 23 default tasks');
+      }
+
+      // =========================================================================
+      // 8. CSV EXPORT & MULTILINE-SAFE CSV IMPORT
+      // =========================================================================
+      function handleExportCsv() {
+        const headers = ['Done', 'Task', 'Assignee', 'Status', 'Priority', 'Due Date', 'Notes'];
+        const rows = tasks.map(function (t) {
+          const done = t.status === 'Completed' ? 'TRUE' : 'FALSE';
+          const escapedTask = '"' + String(t.title || '').replace(/"/g, '""') + '"';
+          const assignee = t.assignee === 'Unassigned' ? '' : t.assignee;
+          const noteWithId = (t.id ? '[' + t.id + '] ' : '') + (t.notes || '');
+          const escapedNotes = '"' + noteWithId.replace(/"/g, '""') + '"';
+          return [done, escapedTask, assignee, t.status, t.priority, t.dueDate || '', escapedNotes].join(',');
+        });
+
+        const csvString = [headers.join(',')].concat(rows).join('\n');
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'NPConscious_Sprint_Board_' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Exported CSV for Google Sheets');
+      }
+
+      function parseCsvMultiline(text) {
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cell);
+              cell = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+            } else {
+              cell += ch;
+            }
+          }
+        }
+
+        if (cell.length > 0 || row.length > 0) {
+          row.push(cell);
+          rows.push(row);
+        }
+
+        return rows;
+      }
+
+      function handleImportCsvFile(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const rawText = String((evt.target && evt.target.result) || '');
+            const rows = parseCsvMultiline(rawText).filter(function (r) {
+              return r.some(function (c) { return c.trim() !== ''; });
+            });
+
+            if (rows.length < 2) {
+              showToast('CSV file contains no task rows');
+              return;
+            }
+
+            const header = rows[0].map(function (h) { return h.trim().toLowerCase(); });
+            const idxDone = header.indexOf('done');
+            const idxTask = header.indexOf('task');
+            const idxAssignee = header.indexOf('assignee');
+            const idxStatus = header.indexOf('status');
+            const idxPriority = header.indexOf('priority');
+            const idxDue = header.indexOf('due date');
+            const idxNotes = header.indexOf('notes');
+
+            if (idxTask === -1) {
+              showToast('Invalid CSV: missing "Task" column');
+              return;
+            }
+
+            const importedTasks = [];
+            rows.slice(1).forEach(function (cols, idx) {
+              const title = (cols[idxTask] || '').trim();
+              if (!title) return;
+
+              const doneVal = idxDone !== -1 ? (cols[idxDone] || '').trim().toUpperCase() : '';
+              const rawAssignee = idxAssignee !== -1 ? (cols[idxAssignee] || '').trim() : '';
+              const rawStatus = idxStatus !== -1 ? (cols[idxStatus] || '').trim() : '';
+              const rawPriority = idxPriority !== -1 ? (cols[idxPriority] || '').trim() : '';
+              const rawDue = idxDue !== -1 ? (cols[idxDue] || '').trim() : '';
+              let rawNotes = idxNotes !== -1 ? (cols[idxNotes] || '').trim() : '';
+
+              let id = 'NPC-' + String(idx + 1).padStart(2, '0');
+              const idMatch = rawNotes.match(/^\[(NPC-\d+)\]\s*/i);
+              if (idMatch) {
+                id = idMatch[1].toUpperCase();
+                rawNotes = rawNotes.replace(/^\[NPC-\d+\]\s*/i, '');
+              }
+
+              let status = 'Started';
+              const statusLower = rawStatus.toLowerCase();
+              if (doneVal === 'TRUE' || statusLower === 'completed' || statusLower === 'done') {
+                status = 'Completed';
+              } else if (statusLower === 'in progress') {
+                status = 'In Progress';
+              } else if (statusLower === 'reopened') {
+                status = 'Reopened';
+              }
+
+              const assignee = ['Nabin', 'Nikhil'].includes(rawAssignee) ? rawAssignee : 'Unassigned';
+              let priority = 'Medium';
+              if (['High', 'Medium', 'Low'].includes(rawPriority)) {
+                priority = rawPriority;
+              } else if (rawPriority === 'P0' || rawPriority === 'P1') {
+                priority = 'High';
+              } else if (rawPriority === 'P3' || rawPriority === 'P4') {
+                priority = 'Low';
+              }
+
+              importedTasks.push({
+                id: id,
+                title: title,
+                priority: priority,
+                status: status,
+                assignee: assignee,
+                dueDate: rawDue,
+                notes: rawNotes,
+                history: ['Imported from CSV (' + nowLabel() + ')']
+              });
+            });
+
+            if (!importedTasks.length) {
+              showToast('No valid tasks found in CSV');
+              return;
+            }
+
+            tasks = importedTasks;
+            saveTasks();
+            renderBoard();
+            showToast('Imported ' + importedTasks.length + ' tasks from CSV');
+          } catch (err) {
+            showToast('Could not parse CSV file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // =========================================================================
+      // 9. EVENT DELEGATION & WIRING (ZERO INLINE ESCAPED HANDLERS)
+      // =========================================================================
+      function bindEvents() {
+        const btnNewTask = document.getElementById('btnNewTask');
+        if (btnNewTask) {
+          btnNewTask.addEventListener('click', function () {
+            openCreateModal('Started');
+          });
+        }
+
+        const btnExportCsv = document.getElementById('btnExportCsv');
+        if (btnExportCsv) {
+          btnExportCsv.addEventListener('click', handleExportCsv);
+        }
+
+        const btnImportCsv = document.getElementById('btnImportCsv');
+        const csvFileInput = document.getElementById('csvFileInput');
+        if (btnImportCsv && csvFileInput) {
+          btnImportCsv.addEventListener('click', function () {
+            csvFileInput.value = '';
+            csvFileInput.click();
+          });
+          csvFileInput.addEventListener('change', handleImportCsvFile);
+        }
+
+        const btnResetDefault = document.getElementById('btnResetDefault');
+        if (btnResetDefault) {
+          btnResetDefault.addEventListener('click', openResetModal);
+        }
+
+        const btnCancelReset = document.getElementById('btnCancelReset');
+        if (btnCancelReset) {
+          btnCancelReset.addEventListener('click', closeResetModal);
+        }
+
+        const btnConfirmReset = document.getElementById('btnConfirmReset');
+        if (btnConfirmReset) {
+          btnConfirmReset.addEventListener('click', confirmResetBoard);
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', function (e) {
+            searchQuery = e.target.value || '';
+            renderBoard();
+          });
+        }
+
+        // Filter bar clicks via event delegation
+        document.addEventListener('click', function (e) {
+          const filterBtn = e.target.closest('[data-filter-type]');
+          if (filterBtn) {
+            const fType = filterBtn.getAttribute('data-filter-type');
+            const fVal = filterBtn.getAttribute('data-filter-val');
+            if (fType === 'assignee') {
+              activeAssignee = fVal;
+              renderFilterBars();
+              renderBoard();
+            } else if (fType === 'priority') {
+              activePriority = fVal;
+              renderFilterBars();
+              renderBoard();
+            }
+            return;
+          }
+
+          // Quick-create '+' button in column header
+          const quickCreateBtn = e.target.closest('[data-action="quick-create"]');
+          if (quickCreateBtn) {
+            const colStatus = quickCreateBtn.getAttribute('data-col-status') || 'Started';
+            openCreateModal(colStatus);
+            return;
+          }
+
+          // Card action buttons (step left/right, cycle assignee)
+          const actionBtn = e.target.closest('[data-action]');
+          if (actionBtn) {
+            const action = actionBtn.getAttribute('data-action');
+            const taskId = actionBtn.getAttribute('data-task-id');
+            if (action === 'step-left' && taskId) {
+              e.stopPropagation();
+              stepTaskStatus(taskId, -1);
+              return;
+            }
+            if (action === 'step-right' && taskId) {
+              e.stopPropagation();
+              stepTaskStatus(taskId, 1);
+              return;
+            }
+            if (action === 'cycle-assignee' && taskId) {
+              e.stopPropagation();
+              cycleTaskAssignee(taskId);
+              return;
+            }
+          }
+
+          // Clicking anywhere else on a card opens Edit/View modal
+          const cardEl = e.target.closest('[data-card-id]');
+          if (cardEl) {
+            const taskId = cardEl.getAttribute('data-card-id');
+            if (taskId) openEditModal(taskId);
+          }
+        });
+
+        // HTML5 Drag-and-Drop on Kanban Grid
+        const grid = document.getElementById('kanbanGrid');
+        if (grid) {
+          grid.addEventListener('dragstart', function (e) {
+            const cardEl = e.target.closest('[data-card-id]');
+            if (!cardEl) return;
+            draggedTaskId = cardEl.getAttribute('data-card-id');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', draggedTaskId);
+            }
+            requestAnimationFrame(function () {
+              cardEl.classList.add('card-dragging');
+            });
+          });
+
+          grid.addEventListener('dragend', function (e) {
+            const cardEl = e.target.closest('[data-card-id]');
+            if (cardEl) cardEl.classList.remove('card-dragging');
+            document.querySelectorAll('.col-drag-over').forEach(function (col) {
+              col.classList.remove('col-drag-over');
+            });
+            draggedTaskId = null;
+          });
+
+          grid.addEventListener('dragover', function (e) {
+            const colEl = e.target.closest('[data-col-status]');
+            if (!colEl) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            if (!colEl.classList.contains('col-drag-over')) {
+              colEl.classList.add('col-drag-over');
+            }
+          });
+
+          grid.addEventListener('dragleave', function (e) {
+            const colEl = e.target.closest('[data-col-status]');
+            if (!colEl) return;
+            if (!colEl.contains(e.relatedTarget)) {
+              colEl.classList.remove('col-drag-over');
+            }
+          });
+
+          grid.addEventListener('drop', function (e) {
+            const colEl = e.target.closest('[data-col-status]');
+            if (!colEl) return;
+            e.preventDefault();
+            colEl.classList.remove('col-drag-over');
+            const targetStatus = colEl.getAttribute('data-col-status');
+            const id = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || draggedTaskId;
+            if (id && targetStatus) {
+              moveTaskStatus(id, targetStatus);
+            }
+            draggedTaskId = null;
+          });
+        }
+
+        // Task Modal Controls
+        const taskForm = document.getElementById('taskForm');
+        if (taskForm) {
+          taskForm.addEventListener('submit', handleSaveTaskForm);
+        }
+
+        const btnCloseTaskModal = document.getElementById('btnCloseTaskModal');
+        if (btnCloseTaskModal) {
+          btnCloseTaskModal.addEventListener('click', closeTaskModal);
+        }
+
+        const btnCancelTaskModal = document.getElementById('btnCancelTaskModal');
+        if (btnCancelTaskModal) {
+          btnCancelTaskModal.addEventListener('click', closeTaskModal);
+        }
+
+        const btnDeleteTask = document.getElementById('btnDeleteTask');
+        if (btnDeleteTask) {
+          btnDeleteTask.addEventListener('click', handleDeleteTask);
+        }
+
+        // Close modals on Escape key or backdrop click
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeTaskModal();
+            closeResetModal();
+          }
+        });
+
+        const taskModal = document.getElementById('taskModal');
+        if (taskModal) {
+          taskModal.addEventListener('click', function (e) {
+            if (e.target === taskModal) closeTaskModal();
+          });
+        }
+
+        const resetModal = document.getElementById('resetModal');
+        if (resetModal) {
+          resetModal.addEventListener('click', function (e) {
+            if (e.target === resetModal) closeResetModal();
+          });
+        }
+      }
+
+      // =========================================================================
+      // 10. INITIALIZE APP
+      // =========================================================================
+      function init() {
+        loadTasks();
+        renderFilterBars();
+        renderBoard();
+        bindEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
